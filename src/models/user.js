@@ -107,21 +107,18 @@ userSchema.statics.findByCredentials = async (email, password) => {
 
 // this part is super important
 // Hash the plain test password before saving it
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
     const user = this;
 
     if(user.isModified('password')) { // checking if the password is being modified (also checks when is created)
         user.password = await bcrypt.hash(user.password, 8);
     }
-
-    next(); // next must be called!
 });
 
 // Delete user tasks when the user is removed
-userSchema.pre('remove', async function (next) {
+userSchema.pre('deleteOne', { document: true, query: false }, async function () {
     const user = this;
     await Task.deleteMany({owner: user._id}) // yeah, it is async
-    next();
 })
 
 const User = mongoose.model('User', userSchema);

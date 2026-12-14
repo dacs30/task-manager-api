@@ -44,7 +44,7 @@ router.get('/tasks', auth, async (req, res) => {
                 skip: parseInt(req.query.skip),
                 sort
             }
-        }).execPopulate();
+        });
         res.send(req.user.tasks);
     } catch(e) {
         res.status(500).send(e);
@@ -70,7 +70,7 @@ router.get('/tasks/:id', auth, async (req, res) => {
 
 // updating a task by its id
 router.patch('/tasks/:id', auth, async (req, res) => {
-    const updates = Object.keys(req.body);
+    const updates = Object.keys(req.body || {});
     const allowedUpdates = ['description', 'completed']; 
     const isValidOperation = updates.every((update) => allowedUpdates.includes(update)); // check if it is allowed
 

@@ -64,7 +64,7 @@ router.get('/users/me', auth,  async (req, res) => {
 
 // updating the logged user
 router.patch('/users/me', auth, async (req, res) => {
-    const updates = Object.keys(req.body);
+    const updates = Object.keys(req.body || {});
     const allowedUpdates = ['name', 'email', 'password', 'age'];
     const isValidOperation = updates.every((update) => allowedUpdates.includes(update))
 
@@ -89,7 +89,7 @@ router.patch('/users/me', auth, async (req, res) => {
 // deleting the user logged in (using auth to get the user)
 router.delete('/users/me', auth, async (req, res) => {
     try {
-        await req.user.remove();
+        await req.user.deleteOne();
         sendCancelEmail(req.user.email, req.user.name);
         res.send(req.user);
 
